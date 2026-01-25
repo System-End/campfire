@@ -1,42 +1,67 @@
-import FaqQuestion from '../primitives/FaqQuestion.js';
-import FaqButton from '../primitives/FaqButton.js';
-import Step from '../primitives/Step.js';
-import GameCard from '../primitives/GameCard.js';
-import NavbarLink from '../primitives/NavbarLink.tsx';
-import MapEmbed from '../primitives/MapEmbed.tsx';
-import { useEffect, useRef, useState } from 'react';
-import clsx from 'clsx';
-import type { SatelliteContent } from '../../lib/satellite.ts';
+import FaqQuestion from "../primitives/FaqQuestion";
+import FaqButton from "../primitives/FaqButton";
+import Step from "../primitives/Step";
+import NavbarLink from "../primitives/NavbarLink";
+import MapEmbed from "../primitives/MapEmbed";
+import { useEffect, useRef, useState } from "react";
+import clsx from "clsx";
+import type { SatelliteContent } from "../../lib/satellite.ts";
 
 function FormattedText({ text }: { text: string }) {
   const parts = text.split(/(\*\*[^*]+\*\*|__[^_]+__)/g);
   return (
     <>
       {parts.map((part, i) => {
-        if (part.startsWith('**') && part.endsWith('**')) {
-          return <span key={i} className="font-bold text-[#F77034]">{part.slice(2, -2)}</span>;
+        if (part.startsWith("**") && part.endsWith("**")) {
+          return (
+            <span key={i} className="font-bold text-[#F77034]">
+              {part.slice(2, -2)}
+            </span>
+          );
         }
-        if (part.startsWith('__') && part.endsWith('__')) {
-          return <span key={i} className="font-bold">{part.slice(2, -2)}</span>;
+        if (part.startsWith("__") && part.endsWith("__")) {
+          return (
+            <span key={i} className="font-bold text-[#000]">
+              {part.slice(2, -2)}
+            </span>
+          );
         }
-        return part;
+        return (
+          <span key={i} className="text-[#000]">
+            {part}
+          </span>
+        );
       })}
     </>
   );
 }
 
-const FORM_URL_ORGANIZER_APPLICATION = "https://forms.hackclub.com/t/8L51MzWyrHus";
-const FORM_URL_RSVP = "https://forms.hackclub.com/t/a3QSt8MuvHus";
-const FORM_URL_SIGN_UP = "https://forms.hackclub.com/campfire-signup";
+const FORM_URL_ORGANIZER_APPLICATION =
+  "https://forms.hackclub.com/t/8L51MzWyrHus";
+const FORM_URL_SIGN_UP = "https://forms.hackclub.com/campfire-signup?ref=28";
 
-function App({slug, content, record_id}: {slug: string | undefined, content: SatelliteContent, record_id: string | undefined}) {
+function App({
+  content,
+  record_id,
+}: {
+  slug?: string;
+  content: SatelliteContent;
+  record_id?: string;
+}) {
   const [email, setEmail] = useState("");
-  const [scrollY, setScrollY] = useState(document.body.scrollTop);
-  const [isLargeScreen, setIsLargeScreen] = useState(window.innerWidth >= 1280);
+  const [scrollY, setScrollY] = useState(0);
+  const [isLargeScreen, setIsLargeScreen] = useState(
+    typeof window !== "undefined" ? window.innerWidth >= 1280 : true,
+  );
   const [isMapOpen, setIsMapOpen] = useState(false);
+
   const emailRef = useRef<HTMLInputElement>(null);
-  const [windowHeight, setWindowHeight] = useState(window.innerHeight);
-  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+  const [windowHeight, setWindowHeight] = useState(
+    typeof window !== "undefined" ? window.innerHeight : 800,
+  );
+  const [windowWidth, setWindowWidth] = useState(
+    typeof window !== "undefined" ? window.innerWidth : 1200,
+  );
 
   useEffect(() => {
     document.addEventListener("scroll", () => {
@@ -54,17 +79,19 @@ function App({slug, content, record_id}: {slug: string | undefined, content: Sat
     const element = document.getElementById(sectionId);
     if (element) {
       element.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
+        behavior: "smooth",
+        block: "start",
       });
     }
   };
 
   function openWithEmail(url: string) {
-    if (!emailRef?.current?.reportValidity() || !email)
-      return;
+    if (!emailRef?.current?.reportValidity() || !email) return;
 
-    window.open(`${url}?email=${encodeURIComponent(email)}&event=${encodeURIComponent(record_id || "")}`, "_blank");
+    window.open(
+      `${url}&email=${encodeURIComponent(email)}&event=${encodeURIComponent(record_id || "")}`,
+      "_blank",
+    );
   }
 
   return (
@@ -86,36 +113,54 @@ function App({slug, content, record_id}: {slug: string | undefined, content: Sat
             {/* <NavbarLink onClick={() => scrollToSection('schedule')}>{content.nav.schedule}</NavbarLink> */}
             {/* <NavbarLink onClick={() => scrollToSection('games-made')}>{content.nav.gamesMade}</NavbarLink> */}
             {/* <NavbarLink onClick={() => scrollToSection('faq')}>{content.nav.faq}</NavbarLink> */}
-            {
-              Object.keys(content.localization.nav).map(key => (
-                <NavbarLink key={key} onClick={() => scrollToSection(key)}>{content.localization.nav[key]}</NavbarLink>
-              ))
-            }
+            {Object.keys(content.localization.nav).map((key) => (
+              <NavbarLink key={key} onClick={() => scrollToSection(key)}>
+                {content.localization.nav[key]}
+              </NavbarLink>
+            ))}
           </nav>
         </header>
 
-        <section className={clsx(
+        <section
+          className={clsx(
             "relative min-h-[750px] px-6 md:px-16 md:px-24 2xl:px-32 bg-[url(/backgrounds/blue-sky.webp)] bg-center bg-cover",
-            windowHeight > windowWidth && windowWidth < 860 ? "flex items-stretch pb-0" : "h-full flex items-end pb-32 2xl:pb-48"
-          )}>
+            windowHeight > windowWidth && windowWidth < 860
+              ? "flex items-stretch pb-0"
+              : "h-full flex items-end pb-32 2xl:pb-48",
+          )}
+        >
           <div className="absolute top-0 left-0 w-full h-full pointer-events-none">
-            <img src="/backgrounds/sky-shine.webp" alt="" className="w-full h-full object-cover select-none" />
+            <img
+              src="/backgrounds/sky-shine.webp"
+              alt=""
+              className="w-full h-full object-cover select-none"
+            />
           </div>
 
           <div
             className="absolute bottom-[32px] right-[40px] md:right-[140px] w-full h-full pointer-events-none"
             style={{
-              transform: isLargeScreen ? `translateY(${-scrollY / 12}px)` : undefined
+              transform: isLargeScreen
+                ? `translateY(${-scrollY / 12}px)`
+                : undefined,
             }}
           >
             {/* fishy on the right. His name is frederick. */}
             <div className="absolute top-[128px] md:top-[96px] right-[-50px] md:right-[100px] w-1/3 md:w-[200px]">
-              <img src="/compressed/characters/fish-2.webp" alt="Fish named Frederick" className="w-full h-full object-cover select-none" />
+              <img
+                src="/compressed/characters/fish-2.webp"
+                alt="Fish named Frederick"
+                className="w-full h-full object-cover select-none"
+              />
             </div>
 
             {/* fishy on the left. His name is gubson */}
             <div className="absolute top-[96px] md:top-[60px] right-[-10px] md:right-[300px] w-1/3 md:w-[200px]">
-              <img src="/compressed/characters/fish-1.webp" alt="Fish named Gubson" className="w-full h-full object-cover select-none" />
+              <img
+                src="/compressed/characters/fish-1.webp"
+                alt="Fish named Gubson"
+                className="w-full h-full object-cover select-none"
+              />
             </div>
           </div>
 
@@ -125,7 +170,9 @@ function App({slug, content, record_id}: {slug: string | undefined, content: Sat
               alt=""
               className="w-full h-full object-cover object-top select-none"
               style={{
-                transform: isLargeScreen ? `translateY(${-scrollY / 5}px)` : undefined
+                transform: isLargeScreen
+                  ? `translateY(${-scrollY / 5}px)`
+                  : undefined,
               }}
             />
           </div>
@@ -134,24 +181,30 @@ function App({slug, content, record_id}: {slug: string | undefined, content: Sat
             <div className="flex flex-col gap-4 w-full md:w-[648px]">
               <div className="mb-6">
                 <div className="flex items-center gap-3 mb-4 relative z-30">
-                  <a href='https://hackclub.com' className='transition-transform hover:scale-105 active:scale-95'>
+                  <a
+                    href="https://hackclub.com"
+                    className="transition-transform hover:scale-105 active:scale-95"
+                  >
                     <img
                       src="/decorative/flag-standalone-wtransparent.png"
                       alt="Hack Club"
                       className="w-[151px] h-[53px] object-cover transform rotate-[-4.8deg] select-none"
                       style={{
-                        filter: "drop-shadow(3px 3px 0px rgba(0,0,0,0.25))"
+                        filter: "drop-shadow(3px 3px 0px rgba(0,0,0,0.25))",
                       }}
                     />
                   </a>
                   <div className="w-[2px] h-8 bg-white opacity-60"></div>
-                  <a href='https://opensauce.com' className='transition-transform scale-125 hover:scale-130 active:scale-130'>
+                  <a
+                    href="https://opensauce.com"
+                    className="transition-transform scale-125 hover:scale-130 active:scale-130"
+                  >
                     <img
                       src="/branding/logo-opensauce.webp"
                       alt="Open Sauce"
                       className="h-[70px] object-contain select-none pl-4"
                       style={{
-                        filter: "drop-shadow(3px 3px 0px rgba(0,0,0,0.25))"
+                        filter: "drop-shadow(3px 3px 0px rgba(0,0,0,0.25))",
                       }}
                     />
                   </a>
@@ -161,7 +214,7 @@ function App({slug, content, record_id}: {slug: string | undefined, content: Sat
                   <h1
                     className="text-[#fcf5ed] text-[80px] md:text-[100px] xl:text-[150px] font-normal leading-none -mb-4 font-dream-planner"
                     style={{
-                      textShadow: "5px 8px 0px rgba(0,0,0,0.25)"
+                      textShadow: "5px 8px 0px rgba(0,0,0,0.25)",
                     }}
                   >
                     {content.localization.hero.campfire}
@@ -169,7 +222,7 @@ function App({slug, content, record_id}: {slug: string | undefined, content: Sat
                   <h3
                     className="text-[#fcf5ed] text-[40px] md:text-[50px] xl:text-[60px] font-normal leading-none mb-4 font-dream-planner text-right"
                     style={{
-                      textShadow: "5px 8px 0px rgba(0,0,0,0.25)"
+                      textShadow: "5px 8px 0px rgba(0,0,0,0.25)",
                     }}
                   >
                     {content.event.city.toUpperCase()}
@@ -180,7 +233,7 @@ function App({slug, content, record_id}: {slug: string | undefined, content: Sat
                   <p
                     className="text-white text-4xl md:text-3xl xl:text-4xl font-bold mb-2 font-ember-and-fire"
                     style={{
-                      textShadow: "0px 4px 4px rgba(0,0,0,0.25)"
+                      textShadow: "0px 4px 4px rgba(0,0,0,0.25)",
                     }}
                   >
                     {content.localization.hero.subtitle}
@@ -188,18 +241,23 @@ function App({slug, content, record_id}: {slug: string | undefined, content: Sat
                   <p
                     className="text-white text-4xl md:text-3xl xl:text-4xl font-bold mb-2 font-ember-and-fire"
                     style={{
-                      textShadow: "0px 4px 4px rgba(0,0,0,0.25)"
+                      textShadow: "0px 4px 4px rgba(0,0,0,0.25)",
                     }}
                   >
                     {content.localization.hero.hostedAt}
-                    <a href={content.event.venue.link} target="_blank" rel="noopener noreferrer" className="underline">
+                    <a
+                      href={content.event.venue.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline"
+                    >
                       {content.event.venue.name}
                     </a>
                   </p>
                   <p
                     className="text-white text-4xl md:text-3xl xl:text-4xl font-bold font-ember-and-fire"
                     style={{
-                      textShadow: "0px 4px 4px rgba(0,0,0,0.25)"
+                      textShadow: "0px 4px 4px rgba(0,0,0,0.25)",
                     }}
                   >
                     {content.event.date}
@@ -207,53 +265,64 @@ function App({slug, content, record_id}: {slug: string | undefined, content: Sat
                 </div>
               </div>
 
-              <div className='flex flex-col gap-4'>
+              <div className="flex flex-col gap-4">
                 <div className="flex flex-col md:flex-row items-center gap-2">
                   <div
                     className={clsx(
                       "bg-[#f9e2ca] border-4 border-[#d5a16c] rounded-[20px] px-4 md:px-8 py-4 flex items-center gap-3 md:gap-6 w-full transform md:rotate-[-1.2deg] shadow-[0_8px_20px_rgba(0,0,0,0.25)]",
-                      "transition-transform hover:scale-105"
+                      "transition-transform hover:scale-105",
                     )}
                   >
-                    <img src="/icons/email.svg" alt="" className="w-6 h-5 flex-shrink-0 select-none" />
+                    <img
+                      src="/icons/email.svg"
+                      alt=""
+                      className="w-6 h-5 flex-shrink-0 select-none"
+                    />
                     <input
                       required
                       ref={emailRef}
                       value={email}
-                      onChange={e => setEmail(e.target.value)}
+                      onChange={(e) => setEmail(e.target.value)}
                       type="email"
                       className="text-[#854d16] text-2xl md:text-4xl font-bold truncate bg-transparent border-none outline-none flex-1 cursor-text font-ember-and-fire"
                       placeholder={content.localization.hero.emailPlaceholder}
                     />
                   </div>
 
-                  <button 
+                  <button
                     className="bg-[#fca147] border-[5px] border-[rgba(0,0,0,0.2)] rounded-[20px] px-8 md:px-14 py-4 hover:scale-105 transition-transform w-full md:w-auto transform md:rotate-[1.5deg] shadow-[0_8px_20px_rgba(0,0,0,0.25)] cursor-pointer active:scale-95"
                     type="button"
                     onClick={() => openWithEmail(FORM_URL_SIGN_UP)}
                   >
-                    <p 
-                      className="text-[#8d3f34] text-3xl md:text-5xl font-normal font-dream-planner whitespace-nowrap"
-                    >
+                    <p className="text-[#8d3f34] text-3xl md:text-5xl font-normal font-dream-planner whitespace-nowrap">
                       {content.localization.hero.ctaPrimary}
                     </p>
                   </button>
                 </div>
 
-                <div className='font-ember-and-fire text-white text-4xl pl-2 -translate-y-1 md:rotate-[-1.2deg]' style={{
-                  textShadow: "0px 4px 4px rgba(0,0,0,0.25)"
-                }}>
-                  {content.localization.hero.ctaSecondaryPrefix}<a
-                    className='underline inline-block cursor-pointer transition-transform hover:scale-105 active:scale-95'
-                    href='https://flagship.hackclub.com?utm_source=campfire-website'
+                <div
+                  className="font-ember-and-fire text-white text-4xl pl-2 -translate-y-1 md:rotate-[-1.2deg]"
+                  style={{
+                    textShadow: "0px 4px 4px rgba(0,0,0,0.25)",
+                  }}
+                >
+                  {content.localization.hero.ctaSecondaryPrefix}
+                  <a
+                    className="underline inline-block cursor-pointer transition-transform hover:scale-105 active:scale-95"
+                    href="https://flagship.hackclub.com?utm_source=campfire-website"
                   >
                     {content.localization.hero.ctaSecondary}
-                  </a>{content.localization.hero.ctaSecondarySuffix}
+                  </a>
+                  {content.localization.hero.ctaSecondarySuffix}
                 </div>
               </div>
             </div>
 
-            <MapEmbed className="hidden xl:block self-end mb-8" onOpenMap={() => setIsMapOpen(true)} label={content.localization.hero.mapLabel}/>
+            <MapEmbed
+              className="hidden xl:block self-end mb-8"
+              onOpenMap={() => setIsMapOpen(true)}
+              label={content.localization.hero.mapLabel}
+            />
           </div>
         </section>
 
@@ -263,7 +332,9 @@ function App({slug, content, record_id}: {slug: string | undefined, content: Sat
             alt=""
             className="w-full h-full object-cover select-none"
             style={{
-              transform: isLargeScreen ? `translateY(${scrollY / 10}px)` : undefined
+              transform: isLargeScreen
+                ? `translateY(${scrollY / 10}px)`
+                : undefined,
             }}
           />
         </div>
@@ -271,20 +342,36 @@ function App({slug, content, record_id}: {slug: string | undefined, content: Sat
 
       <section className="relative pb-96 bg-[url(/backgrounds/underwater-gradient.webp)] bg-cover bg-top">
         <div className="xl:hidden pt-16 pb-8 relative z-50">
-          <MapEmbed className="px-6 relative z-50 max-w-sm mx-auto" onOpenMap={() => setIsMapOpen(true)} label={content.localization.hero.mapLabel}/>
+          <MapEmbed
+            className="px-6 relative z-50 max-w-sm mx-auto"
+            onOpenMap={() => setIsMapOpen(true)}
+            label={content.localization.hero.mapLabel}
+          />
         </div>
         <div className="pt-[8vw] xl:pt-[13vw]"></div>
         <div className="absolute top-0 left-0 w-screen h-[200px] bg-gradient-to-b from-[#004b2a] to-transparent pointer-events-none"></div>
         <div className="absolute top-0 xl:top-[30px] left-0 w-full scale-125 pointer-events-none z-50">
-          <img src="/decorative/vines.webp" alt="" className="w-full h-full object-cover select-none" />
+          <img
+            src="/decorative/vines.webp"
+            alt=""
+            className="w-full h-full object-cover select-none"
+          />
         </div>
 
         <div className="absolute bottom-[30px] left-0 w-full h-[800px] z-0 pointer-events-none">
-          <img src="/decorative/clouds-3.webp" alt="" className="w-full h-full object-cover select-none object-top" />
+          <img
+            src="/decorative/clouds-3.webp"
+            alt=""
+            className="w-full h-full object-cover select-none object-top"
+          />
         </div>
 
         <div className="absolute bottom-0 left-0 w-full h-[613px] z-0 pointer-events-none">
-          <img src="/backgrounds/seafloor.webp" alt="" className="w-full h-full object-cover select-none" />
+          <img
+            src="/backgrounds/seafloor.webp"
+            alt=""
+            className="w-full h-full object-cover select-none"
+          />
         </div>
 
         <div className="absolute bottom-[200px] left-32 w-[569px] h-[676px] pointer-events-none">
@@ -297,24 +384,40 @@ function App({slug, content, record_id}: {slug: string | undefined, content: Sat
 
         <div className="absolute top-[0px] z-45 right-0 w-[150px] md:w-[352px] pointer-events-none">
           <img
-            src="/compressed/decorative/cogs-top-right.webp" alt=""
+            src="/compressed/decorative/cogs-top-right.webp"
+            alt=""
             className="w-full h-full object-contain select-none"
           />
         </div>
 
         <div className="absolute invisible md:visible top-[55%] z-45 left-0 w-[260px] pointer-events-none">
-          <img src="/compressed/decorative/cogs-mid-left.webp" alt="" className="w-full h-full object-contain select-none" />
+          <img
+            src="/compressed/decorative/cogs-mid-left.webp"
+            alt=""
+            className="w-full h-full object-contain select-none"
+          />
         </div>
 
         <div className="absolute invisible md:visible top-[75%] z-45 right-0 translate-x-20 w-[280px] pointer-events-none">
-          <img src="/compressed/decorative/single-cog-1.webp" alt="" className="w-full h-full object-contain select-none" />
+          <img
+            src="/compressed/decorative/single-cog-1.webp"
+            alt=""
+            className="w-full h-full object-contain select-none"
+          />
         </div>
 
         <div className="absolute invisible md:visible top-[82%] z-45 left-0 translate-x-10 w-[280px] pointer-events-none">
-          <img src="/compressed/decorative/single-cog-2.webp" alt="" className="w-full h-full object-contain select-none" />
+          <img
+            src="/compressed/decorative/single-cog-2.webp"
+            alt=""
+            className="w-full h-full object-contain select-none"
+          />
         </div>
 
-        <div id="steps" className="relative z-40 flex flex-col gap-24 items-center px-12 max-w-7xl mx-auto pt-12 md:pt-0">
+        <div
+          id="steps"
+          className="relative z-40 flex flex-col gap-24 items-center px-12 max-w-7xl mx-auto pt-12 md:pt-0"
+        >
           <Step
             stepNumber={1}
             imageSrc="/compressed/ui/step-signup.jpeg"
@@ -353,18 +456,37 @@ function App({slug, content, record_id}: {slug: string | undefined, content: Sat
 
       <section className="relative h-full md:h-[800px] pb-8 px-8 z-30 -mt-96">
         <div className="absolute top-0 left-0 w-full h-[900px] pointer-events-none">
-          <img src="/decorative/clouds-3-symmetric.webp" alt="" className="w-full h-full select-none" />
+          <img
+            src="/decorative/clouds-3-symmetric.webp"
+            alt=""
+            className="w-full h-full select-none"
+          />
         </div>
 
-        <div id="letter" className="relative w-full h-full z-50 translate-y-8 min-[1200px]:translate-y-40 flex justify-center">
-          <img src='/compressed/backgrounds/world-map-left.webp' alt='' className='h-full hidden min-[1200px]:block' />
-          <div className='flex items-center min-[1200px]:block min-[1200px]:relative'>
-            <img src='/backgrounds/world-map-right.webp' alt='' className='h-full hidden min-[1200px]:block' />
-            <div className='min-[1200px]:absolute min-[1200px]:top-0 min-[1200px]:left-0 py-12 min-[1200px]:py-16 min-[1200px]:pb-0 rounded-xl shadow-[0_8px_20px_rgba(0,0,0,0.25)] min-[1200px]:rounded-none min-[1200px]:shadow-none min-[1200px]:pt-30 pl-6 min-[1200px]:pl-12 pr-6 min-[1200px]:pr-64 text-xl bg-[#EAD6BE] border-[#DCA87E] border-4 min-[1200px]:border-0 min-[1200px]:bg-transparent flex flex-col gap-6 font-solway'>
-              <h1 className="text-2xl md:text-3xl font-bold">{content.localization.letter.greeting}</h1>
+        <div
+          id="letter"
+          className="relative w-full h-full z-50 translate-y-8 min-[1200px]:translate-y-40 flex justify-center"
+        >
+          <img
+            src="/compressed/backgrounds/world-map-left.webp"
+            alt=""
+            className="h-full hidden min-[1200px]:block"
+          />
+          <div className="flex items-center min-[1200px]:block min-[1200px]:relative">
+            <img
+              src="/backgrounds/world-map-right.webp"
+              alt=""
+              className="h-full hidden min-[1200px]:block"
+            />
+            <div className="min-[1200px]:absolute min-[1200px]:top-0 min-[1200px]:left-0 py-12 min-[1200px]:py-16 min-[1200px]:pb-0 rounded-xl shadow-[0_8px_20px_rgba(0,0,0,0.25)] min-[1200px]:rounded-none min-[1200px]:shadow-none min-[1200px]:pt-30 pl-6 min-[1200px]:pl-12 pr-6 min-[1200px]:pr-64 text-xl bg-[#EAD6BE] border-[#DCA87E] border-4 min-[1200px]:border-0 min-[1200px]:bg-transparent flex flex-col gap-6 font-solway">
+              <h1 className="text-2xl md:text-3xl font-bold">
+                {content.localization.letter.greeting}
+              </h1>
               <p>{content.localization.letter.paragraph1}</p>
 
-              <p className="text-xl"><b>{content.localization.letter.paragraph2}</b></p>
+              <p className="text-xl">
+                <b>{content.localization.letter.paragraph2}</b>
+              </p>
 
               <p>{content.localization.letter.paragraph3}</p>
 
@@ -409,9 +531,7 @@ function App({slug, content, record_id}: {slug: string | undefined, content: Sat
             id="schedule"
             className="relative w-full bg-[#3154B9] rounded-xl border-4 border-[#7B9FF5] p-8 md:p-16 min-h-[500px] shadow-[0_8px_20px_rgba(0,0,0,0.25)]"
           >
-            <h2
-              className="text-[#FFD999] text-6xl md:text-7xl font-bold text-center mb-4 font-ember-and-fire relative z-10"
-            >
+            <h2 className="text-[#FFD999] text-6xl md:text-7xl font-bold text-center mb-4 font-ember-and-fire relative z-10">
               {content.localization.schedule.title}
             </h2>
 
@@ -453,53 +573,57 @@ function App({slug, content, record_id}: {slug: string | undefined, content: Sat
             id="games-made"
             className="text-[#f1ebff] text-6xl font-bold text-center mb-8 font-ember-and-fire"
             style={{
-              textShadow: "0px 4px 4px rgba(0,0,0,0.25)"
+              textShadow: "0px 4px 4px rgba(0,0,0,0.25)",
             }}
           >
             {content.localization.sponsors.title}
           </h2>
 
           <div className="flex flex-wrap gap-8 justify-center">
-            {
-              content.event.sponsors.cards.map((sponsor, index) => (
-                <>
-                  <a key={index} href={sponsor.link} target="_blank" className='flex flex-col justify-center items-center bg-white/10 rounded-xl p-4 hover:bg-white/15 transition-all'>
-                    <img
-                      src={sponsor.logo}
-                      alt={sponsor.sponsor}
-                      className="w-40 m-4 object-cover select-none"
-                    />
-                    <p className="text-white text-lg md:text-xl font-solway">{sponsor.sponsor}</p>
-                  </a>
-                </>
-              ))
-            }
+            {content.event.sponsors.cards.map((sponsor, index) => (
+              <>
+                <a
+                  key={index}
+                  href={sponsor.link}
+                  target="_blank"
+                  className="flex flex-col justify-center items-center bg-white/10 rounded-xl p-4 hover:bg-white/15 transition-all"
+                >
+                  <img
+                    src={sponsor.logo}
+                    alt={sponsor.sponsor}
+                    className="w-40 m-4 object-cover select-none"
+                  />
+                  <p className="text-white text-lg md:text-xl font-solway">
+                    {sponsor.sponsor}
+                  </p>
+                </a>
+              </>
+            ))}
           </div>
 
-          {
-            content.event.signatures ?
-              (
-                <div>
-                  <h2
-                    id="games-made"
-                    className="text-[#f1ebff] text-6xl font-bold text-center mt-16 mb-8 font-ember-and-fire"
-                    style={{
-                      textShadow: "0px 4px 4px rgba(0,0,0,0.25)"
-                    }}
-                  >
-                    {content.localization.signatures.title}
-                  </h2>
+          {content.event.signatures ? (
+            <div>
+              <h2
+                id="games-made"
+                className="text-[#f1ebff] text-6xl font-bold text-center mt-16 mb-8 font-ember-and-fire"
+                style={{
+                  textShadow: "0px 4px 4px rgba(0,0,0,0.25)",
+                }}
+              >
+                {content.localization.signatures.title}
+              </h2>
 
-                  <img
-                    src={content.event.signatures.img}
-                    alt={content.localization.signatures.title}
-                    className="w-[60%] object-cover select-none"
-                  />
-                </div>)
-              : (<></>)
-          }
+              <img
+                src={content.event.signatures.img}
+                alt={content.localization.signatures.title}
+                className="w-[60%] object-cover select-none"
+              />
+            </div>
+          ) : (
+            <></>
+          )}
         </div>
-        
+
         <div className="scale-250 translate-y-80 pb-48 md:pb-0 md:translate-y-0 md:scale-105 left-0 w-full pointer-events-none">
           <img
             src="/decorative/puzzle-cloud-bottom.webp"
@@ -523,7 +647,7 @@ function App({slug, content, record_id}: {slug: string | undefined, content: Sat
             id="faq"
             className="text-[#d7cfeb] text-[128px] font-bold text-center mb-16 font-ember-and-fire"
             style={{
-              textShadow: "0px 4px 4px rgba(0,0,0,0.25)"
+              textShadow: "0px 4px 4px rgba(0,0,0,0.25)",
             }}
           >
             {content.event.faq.title}
@@ -532,16 +656,24 @@ function App({slug, content, record_id}: {slug: string | undefined, content: Sat
           <div className="flex flex-col md:flex-row gap-32 md:gap-10 justify-center items-center md:items-start">
             <div className="relative w-full md:w-auto">
               <div className="absolute inset-0 md:w-[608px] pointer-events-none flex flex-col min-h-[105%]">
-                <img src="/ui/woodboard-1-top.svg" alt="" className="w-full flex-shrink-0 select-none" />
+                <img
+                  src="/ui/woodboard-1-top.svg"
+                  alt=""
+                  className="w-full flex-shrink-0 select-none"
+                />
                 <div className="bg-[#AD684F] flex-1 w-full py-4"></div>
-                <img src="/ui/woodboard-1-bottom.svg" alt="" className="w-full flex-shrink-0 select-none" />
+                <img
+                  src="/ui/woodboard-1-bottom.svg"
+                  alt=""
+                  className="w-full flex-shrink-0 select-none"
+                />
               </div>
 
               <div className="relative z-10 flex flex-col gap-10 items-center md:px-16 pt-8 w-[100%] md:w-[608px]">
                 <p
                   className="text-[#d7cfeb] text-6xl font-bold text-center mb-4 font-ember-and-fire"
                   style={{
-                    textShadow: "0px 4px 4px rgba(0,0,0,0.25)"
+                    textShadow: "0px 4px 4px rgba(0,0,0,0.25)",
                   }}
                 >
                   {content.event.faq.participant.title}
@@ -559,16 +691,24 @@ function App({slug, content, record_id}: {slug: string | undefined, content: Sat
             {content.event.faq.organizer && (
               <div className="relative w-full md:w-auto">
                 <div className="absolute inset-0 md:w-[608px] pointer-events-none flex flex-col min-h-[105%]">
-                  <img src="/ui/woodboard-2-top.svg" alt="" className="w-full flex-shrink-0 select-none" />
+                  <img
+                    src="/ui/woodboard-2-top.svg"
+                    alt=""
+                    className="w-full flex-shrink-0 select-none"
+                  />
                   <div className="bg-[#AD684F] flex-1 w-full"></div>
-                  <img src="/ui/woodboard-2-bottom.svg" alt="" className="w-full flex-shrink-0 select-none" />
+                  <img
+                    src="/ui/woodboard-2-bottom.svg"
+                    alt=""
+                    className="w-full flex-shrink-0 select-none"
+                  />
                 </div>
 
                 <div className="relative z-10 flex flex-col gap-10 items-center px-4 md:px-16 pt-9 w-full md:w-[608px]">
                   <p
                     className="text-[#d7cfeb] text-6xl font-bold text-center mb-4 font-ember-and-fire"
                     style={{
-                      textShadow: "0px 4px 4px rgba(0,0,0,0.25)"
+                      textShadow: "0px 4px 4px rgba(0,0,0,0.25)",
                     }}
                   >
                     {content.event.faq.organizer.title}
@@ -579,7 +719,10 @@ function App({slug, content, record_id}: {slug: string | undefined, content: Sat
                       {q.answer}
                     </FaqQuestion>
                   ))}
-                  <FaqButton href={FORM_URL_ORGANIZER_APPLICATION} content={content.event.faq.organizer.buttonText} />
+                  <FaqButton
+                    href={FORM_URL_ORGANIZER_APPLICATION}
+                    content={content.event.faq.organizer.buttonText}
+                  />
                 </div>
               </div>
             )}
@@ -598,7 +741,7 @@ function App({slug, content, record_id}: {slug: string | undefined, content: Sat
           <p
             className="text-white text-3xl md:text-3xl text-center font-bold font-ember-and-fire"
             style={{
-              textShadow: "0px 4px 4px rgba(0,0,0,0.25)"
+              textShadow: "0px 4px 4px rgba(0,0,0,0.25)",
             }}
           >
             {content.localization.footer.tagline}
@@ -607,7 +750,15 @@ function App({slug, content, record_id}: {slug: string | undefined, content: Sat
           <div className="mt-8 flex flex-col md:flex-row gap-16 max-w-6xl mx-auto px-4">
             <div className="flex flex-col items-center md:items-end gap-4 text-white text-4xl md:text-3xl font-ember-and-fire font-bold z-20">
               {content.localization.footer.links.map((link, index) => (
-                <a key={index} href={link.href} target="_blank" className="hover:underline">{link.text}</a>
+                <a
+                  key={index}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:underline"
+                >
+                  {link.text}
+                </a>
               ))}
 
               <p className="text-white text-sm md:text-md text-right max-w-96 font-ember-and-fire">
@@ -617,7 +768,34 @@ function App({slug, content, record_id}: {slug: string | undefined, content: Sat
 
             <div className="flex-1 text-left">
               <p className="text-white text-lg md:text-xl font-ember-and-fire leading-relaxed mb-4">
-                {content.localization.footer.description}<a href="https://summer.hackclub.com/" target="_blank" className="underline hover:text-gray-300">Summer of Making</a>, hosted the <a href="https://github.com/hackclub/the-hacker-zephyr" target="_blank" className="underline hover:text-gray-300">world's longest hackathon on land</a>, and ran <a href="https://www.youtube.com/watch?v=QvCoISXfcE8" target="_blank" className="underline hover:text-gray-300">Canada's largest high school hackathon</a>.
+                {content.localization.footer.description}
+                <a
+                  href="https://summer.hackclub.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-gray-300"
+                >
+                  Summer of Making
+                </a>
+                , hosted the{" "}
+                <a
+                  href="https://github.com/hackclub/the-hacker-zephyr"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-gray-300"
+                >
+                  world's longest hackathon on land
+                </a>
+                , and ran{" "}
+                <a
+                  href="https://www.youtube.com/watch?v=QvCoISXfcE8"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-gray-300"
+                >
+                  Canada's largest high school hackathon
+                </a>
+                .
               </p>
               <p className="text-white text-lg md:text-xl font-ember-and-fire font-bold">
                 {content.localization.footer.closing}
@@ -628,11 +806,11 @@ function App({slug, content, record_id}: {slug: string | undefined, content: Sat
       </footer>
 
       {isMapOpen && (
-        <div 
+        <div
           className="fixed inset-0 bg-black/80 z-[9999] flex items-center justify-center p-4"
           onClick={() => setIsMapOpen(false)}
         >
-          <div 
+          <div
             className="relative w-[90vw] h-[80vh]"
             onClick={(e) => e.stopPropagation()}
           >
@@ -642,8 +820,8 @@ function App({slug, content, record_id}: {slug: string | undefined, content: Sat
             >
               ✕
             </button>
-            <iframe 
-              src="/map" 
+            <iframe
+              src="https://campfire.hackclub.com/map"
               className="w-full h-full rounded-2xl"
             />
           </div>
