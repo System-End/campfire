@@ -4,16 +4,20 @@ import Satellite from "../components/pages/Satellite";
 import { getSatelliteData, getSatelliteSlugs } from "../lib/satellite";
 import type { SatelliteContent } from "../lib/satellite";
 
-export const prerender = false;
-const { slug } = Astro.params;
-
-const slugs = await getSatelliteSlugs();
-
-if (!slug || !slugs.includes(slug)) {
-    return Astro.redirect("/404");
+export async function getStaticPaths() {
+    const slugs = await getSatelliteSlugs();
+    return slugs.map((slug) => ({
+        params: { slug },
+    }));
 }
 
-const satelliteData = await getSatelliteData(slug);
+const { slug } = Astro.params;
+
+const satelliteData = await getSatelliteData(slug as string);
+
+if (!satelliteData) {
+    return Astro.redirect("/404");
+}
 ---
 
 <!doctype html>
