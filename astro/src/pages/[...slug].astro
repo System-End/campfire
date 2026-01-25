@@ -12,12 +12,7 @@ export async function getStaticPaths() {
 }
 
 const { slug } = Astro.params;
-
 const satelliteData = await getSatelliteData(slug as string);
-
-if (!satelliteData) {
-    return Astro.redirect("/404");
-}
 ---
 
 <!doctype html>
